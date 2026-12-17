@@ -4,17 +4,27 @@ from src.fontes import bcb, fundamentus, tesouro
 
 
 def test_tesouro_filtra_alvos_e_calcula_nominal():
-    dados = {"response": {"TrsrBdTradgList": [
-        {"TrsrBd": {"nm": "Tesouro IPCA+ 2032", "anulInvstmtRate": 7.5, "untrInvstmtVal": 3000.0}},
-        {"TrsrBd": {"nm": "Tesouro Selic 2032", "anulInvstmtRate": 0.05, "untrInvstmtVal": 16000.0}},
-        {"TrsrBd": {"nm": "Tesouro Prefixado 2029", "anulInvstmtRate": 13.0, "untrInvstmtVal": 700.0}},
-    ]}}
+    dados = {"TesouroLegado": [
+        {"treasuryBondName": "Tesouro Selic 2031", "investmentProfitabilityIndexerName": "SELIC + 0,1078%",
+         "unitaryInvestmentValue": 20450.53},
+        {"treasuryBondName": "Tesouro IPCA+ 2032", "investmentProfitabilityIndexerName": "IPCA + 7,50%",
+         "unitaryInvestmentValue": 3188.7},
+        {"treasuryBondName": "Tesouro IPCA+ com Juros Semestrais 2037",
+         "investmentProfitabilityIndexerName": "IPCA + 7,32%", "unitaryInvestmentValue": 4393.25},
+        {"treasuryBondName": "Tesouro Prefixado 2029", "investmentProfitabilityIndexerName": "13,70%",
+         "unitaryInvestmentValue": 771.95},
+    ]}
     titulos = tesouro._parse_titulos(dados, ipca_atual=5.0)
-    assert [t["nome"] for t in titulos] == ["Tesouro IPCA+ 2032", "Tesouro Selic 2032"]
-    ipca = titulos[0]
-    assert ipca["eh_ipca"] is True
+    assert [t["nome"] for t in titulos] == ["Tesouro Selic 2031", "Tesouro IPCA+ 2032"]
+    selic, ipca = titulos
+    assert selic["taxa_spread"] == 0.1078 and selic["eh_ipca"] is False
+    assert ipca["preco_compra"] == 3188.7
     assert ipca["nominal_estimado"] == pytest.approx(12.875, abs=0.01)  # (1,05 × 1,075 − 1) = 12,875%
-    assert titulos[1]["nominal_estimado"] == 0.05
+
+
+def test_tesouro_formato_novo_e_erro():
+    with pytest.raises(ValueError):
+        tesouro._parse_titulos({"response": {}})
 
 
 def test_fundamentus_le_tabela_e_ignora_vazios():
