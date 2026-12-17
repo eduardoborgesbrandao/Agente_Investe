@@ -1,0 +1,8 @@
+{
+  "acoes_br":   [{"ticker": "PETR4", "nome": "Petrobras"}],
+  "etfs_br":    [{"ticker": "BOVA11", "nome": "iShares Ibovespa"}],
+  "fiis":       [{"ticker": "KNRI11", "nome": "Kinea Renda Imobiliária"}],
+  "acoes_intl": [{"ticker": "AAPL", "nome": "Apple Inc."}],
+  "reits":      [{"ticker": "O", "nome": "Realty Income"}],
+  "etfs_intl":  [{"ticker": "VOO", "nome": "Vanguard S&P 500"}]
+}
