@@ -1,0 +1,15 @@
+name: Teste temporario com carteira ficticia
+on:
+  push:
+    branches: [tmp-teste-real]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: cp carteira.example.json carteira.json && cp prompt.example.txt prompt.txt
+      - run: LOG_DETALHADO=1 python main.py || true
