@@ -12,4 +12,4 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: cp carteira.example.json carteira.json && cp prompt.example.txt prompt.txt
-      - run: LOG_DETALHADO=1 python main.py || true
+      - run: PYTHONPATH=. python tools_probe_td.py
