@@ -2,36 +2,52 @@ name: Executar Agente de Investimentos
 
 on:
   schedule:
-    - cron: '30 8 * * *' # Roda todos os dias às 05:30 (Horário de Brasília)
+    - cron: '30 8 * * *'   # todo dia às 05:30 (horário de Brasília)
   workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # usado só no passo que mantém o agendamento ativo
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Instalar dependências
-        run: pip install requests yfinance feedparser google-genai python-dotenv beautifulsoup4
+        run: pip install -r requirements.txt
 
-      - name: Preparar arquivos ocultos
+      - name: Criar arquivos privados a partir dos secrets
         env:
           CARTEIRA_JSON: ${{ secrets.CARTEIRA_JSON }}
           PROMPT_TXT: ${{ secrets.PROMPT_TXT }}
         run: |
-          echo "$CARTEIRA_JSON" > carteira.json
-          echo "$PROMPT_TXT" > prompt.txt
+          printf '%s' "$CARTEIRA_JSON" > carteira.json
+          printf '%s' "$PROMPT_TXT" > prompt.txt
 
+      # O log de um repositório público é visível para qualquer pessoa:
+      # sem LOG_DETALHADO, o agente imprime só contagens e status.
       - name: Executar agente
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SMTP_EMAIL:     ${{ secrets.SMTP_EMAIL }}
           SMTP_PASSWORD:  ${{ secrets.SMTP_PASSWORD }}
           DEST_EMAIL:     ${{ secrets.DEST_EMAIL }}
-        run: python agente_investimentos.py
+          GEMINI_MODEL:   ${{ vars.GEMINI_MODEL }}
+        run: python main.py
+
+      # O GitHub desativa agendamentos de repositórios públicos após 60 dias
+      # sem commits. Reativar o próprio workflow pela API reinicia essa contagem.
+      - name: Manter o agendamento ativo
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/run_investimentos.yml/enable"
