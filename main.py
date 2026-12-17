@@ -70,7 +70,7 @@ def main() -> int:
     for t, d in fund_dados.items():
         log_detalhe(f"  {t}: {list(d.keys()) or 'sem dados'}")
     if fund_dados and com_dados == 0:
-        avisos.append("Fundamentus: nenhum ativo retornou dados (a página pode ter mudado)")
+        avisos.append("Fundamentus: nenhum ativo retornou dados (site fora do ar ou página mudou)")
 
     log("\n[5/5] Notícias e análise (Google News + Gemini)...")
     contexto = montar_contexto(
