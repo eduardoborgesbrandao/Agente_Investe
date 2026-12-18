@@ -26,7 +26,7 @@ flowchart LR
 ```
 
 1. **Collect.** Prices and daily change (Yahoo Finance), inflation and the Selic rate (Banco Central's SGS API), Treasury bond rates (Tesouro Direto), fundamentals for stocks and REITs (Fundamentus) and recent news per asset (Google News RSS).
-2. **Analyze.** All data becomes one text context. Gemini receives it with a system prompt and classifies each asset as stable 🟢, attention 🟡 or alert 🔴, with a reason.
+2. **Analyze.** All data becomes one text context. Gemini receives it with a system prompt and classifies each asset as stable 🟢, attention 🟡 or alert 🔴, with a reason. If Gemini is overloaded (503) or rate-limited (429), the call is retried up to three times with growing waits before the report goes out without the analysis.
 3. **Deliver.** An HTML email with tables and the analysis. The subject line is flagged when there is an alert or a failed source.
 
 ## Design decisions
